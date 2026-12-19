@@ -1,10 +1,14 @@
 package com.example.passwordmanager;
 
 import android.os.Bundle;
+import android.text.method.HideReturnsTransformationMethod;
+import android.text.method.PasswordTransformationMethod;
+import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -14,6 +18,8 @@ public class AddEditActivity extends AppCompatActivity {
     EditText etSite, etUsername, etPassword;
     CheckBox cbShow;
     Button btnSave, btnDelete;
+
+    String entryId = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,5 +33,53 @@ public class AddEditActivity extends AppCompatActivity {
         cbShow = findViewById(R.id.cbShow);
         btnSave = findViewById(R.id.btnSave);
         btnDelete = findViewById(R.id.btnDelete);
+
+        entryId = getIntent().getStringExtra("id");
+
+        if (entryId != null) {
+            tvHeading.setText("Edit Password");
+            etSite.setText(getIntent().getStringExtra("site"));
+            etUsername.setText(getIntent().getStringExtra("username"));
+            etPassword.setText(getIntent().getStringExtra("password"));
+        } else {
+            btnDelete.setVisibility(View.GONE);
+        }
+
+        cbShow.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) {
+                etPassword.setTransformationMethod(HideReturnsTransformationMethod.getInstance());
+            } else {
+                etPassword.setTransformationMethod(PasswordTransformationMethod.getInstance());
+            }
+            etPassword.setSelection(etPassword.getText().length());
+        });
+
+        btnSave.setOnClickListener(v -> saveEntry());
+
+        btnDelete.setOnClickListener(v -> {
+            Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show();
+            finish();
+        });
+    }
+
+    private void saveEntry() {
+        String site = etSite.getText().toString().trim();
+        String password = etPassword.getText().toString();
+
+        if (site.isEmpty()) {
+            etSite.setError("Site name is required");
+            return;
+        }
+        if (password.isEmpty()) {
+            etPassword.setError("Password is required");
+            return;
+        }
+
+        if (entryId == null) {
+            Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
+        } else {
+            Toast.makeText(this, "Updated", Toast.LENGTH_SHORT).show();
+        }
+        finish();
     }
 }
