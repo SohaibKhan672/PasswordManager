@@ -12,6 +12,9 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class AddEditActivity extends AppCompatActivity {
 
     TextView tvHeading;
@@ -55,15 +58,12 @@ public class AddEditActivity extends AppCompatActivity {
         });
 
         btnSave.setOnClickListener(v -> saveEntry());
-
-        btnDelete.setOnClickListener(v -> {
-            Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show();
-            finish();
-        });
+        btnDelete.setOnClickListener(v -> deleteEntry());
     }
 
     private void saveEntry() {
         String site = etSite.getText().toString().trim();
+        String username = etUsername.getText().toString().trim();
         String password = etPassword.getText().toString();
 
         if (site.isEmpty()) {
@@ -75,11 +75,42 @@ public class AddEditActivity extends AppCompatActivity {
             return;
         }
 
+        Map<String, Object> data = new HashMap<>();
+        data.put("site", site);
+        data.put("username", username);
+        data.put("password", password);
+
+        btnSave.setEnabled(false);
+
         if (entryId == null) {
-            Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
+            FirebaseHelper.passwordsRef().add(data)
+                    .addOnSuccessListener(doc -> {
+                        Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
+                        finish();
+                    })
+                    .addOnFailureListener(e -> saveFailed(e));
         } else {
-            Toast.makeText(this, "Updated", Toast.LENGTH_SHORT).show();
+            FirebaseHelper.passwordsRef().document(entryId).set(data)
+                    .addOnSuccessListener(unused -> {
+                        Toast.makeText(this, "Updated", Toast.LENGTH_SHORT).show();
+                        finish();
+                    })
+                    .addOnFailureListener(e -> saveFailed(e));
         }
-        finish();
+    }
+
+    private void deleteEntry() {
+        FirebaseHelper.passwordsRef().document(entryId).delete()
+                .addOnSuccessListener(unused -> {
+                    Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show();
+                    finish();
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(this, "Delete failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
+    }
+
+    private void saveFailed(Exception e) {
+        btnSave.setEnabled(true);
+        Toast.makeText(this, "Save failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
     }
 }

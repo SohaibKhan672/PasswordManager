@@ -7,8 +7,12 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 
 import java.util.ArrayList;
 
@@ -18,6 +22,7 @@ public class MainActivity extends AppCompatActivity {
     Button btnAdd, btnLogout;
     TextView tvEmpty;
     ArrayList<Entry> entryList;
+    ArrayAdapter<Entry> adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,19 +35,8 @@ public class MainActivity extends AppCompatActivity {
         tvEmpty = findViewById(R.id.tvEmpty);
 
         entryList = new ArrayList<>();
-        entryList.add(new Entry("1", "Gmail", "student@gmail.com", "sample123"));
-        entryList.add(new Entry("2", "Facebook", "student_fb", "sample456"));
-        entryList.add(new Entry("3", "University Portal", "12345", "sample789"));
-
-        ArrayAdapter<Entry> adapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_list_item_1, entryList);
+        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, entryList);
         listView.setAdapter(adapter);
-
-        if (entryList.isEmpty()) {
-            tvEmpty.setVisibility(View.VISIBLE);
-        } else {
-            tvEmpty.setVisibility(View.GONE);
-        }
 
         btnAdd.setOnClickListener(v -> {
             startActivity(new Intent(MainActivity.this, AddEditActivity.class));
@@ -58,7 +52,46 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        btnLogout.setOnClickListener(v -> goToLogin());
+        btnLogout.setOnClickListener(v -> {
+            FirebaseAuth.getInstance().signOut();
+            goToLogin();
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+            goToLogin();
+            return;
+        }
+        loadEntries();
+    }
+
+    private void loadEntries() {
+        FirebaseHelper.passwordsRef()
+                .orderBy("site")
+                .get()
+                .addOnSuccessListener(snapshot -> {
+                    entryList.clear();
+                    for (QueryDocumentSnapshot doc : snapshot) {
+                        entryList.add(new Entry(
+                                doc.getId(),
+                                doc.getString("site"),
+                                doc.getString("username"),
+                                doc.getString("password")));
+                    }
+                    adapter.notifyDataSetChanged();
+
+                    if (entryList.isEmpty()) {
+                        tvEmpty.setVisibility(View.VISIBLE);
+                    } else {
+                        tvEmpty.setVisibility(View.GONE);
+                    }
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(this, "Could not load: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
 
     private void goToLogin() {

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "602715666926",
+    "project_id": "passwordmanager-c06e2",
+    "storage_bucket": "passwordmanager-c06e2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:602715666926:android:abee26bebbca1b0818b6ff",
+        "android_client_info": {
+          "package_name": "com.example.passwordmanager"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD49_qsxouA_TrSip_thKWxiV7pPQx2A0g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
