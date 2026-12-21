@@ -28,6 +28,10 @@
         <activity
             android:name=".AddEditActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".HomeActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
