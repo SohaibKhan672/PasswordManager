@@ -7,13 +7,14 @@ import com.google.firebase.auth.FirebaseAuth;
 
 public class Session {
 
-    // True when the user may see the vault
+    // The user must be signed in AND the encryption key must be in memory
     public static boolean isUnlocked() {
-        return FirebaseAuth.getInstance().getCurrentUser() != null;
+        return FirebaseAuth.getInstance().getCurrentUser() != null && CryptoHelper.isUnlocked();
     }
 
-    // Commit 8 will clear the encryption key here
+    // Forget the key. The user must type the password again.
     public static void lock() {
+        CryptoHelper.lock();
     }
 
     public static void signOut() {
@@ -23,7 +24,6 @@ public class Session {
 
     public static void goToLogin(Activity activity) {
         Intent intent = new Intent(activity, LoginActivity.class);
-        // clear old screens so the Back button cannot return to the vault
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         activity.startActivity(intent);
     }

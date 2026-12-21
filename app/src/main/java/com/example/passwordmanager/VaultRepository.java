@@ -103,10 +103,10 @@ public class VaultRepository {
     }
 
     private static String protect(String plain) {
-        return plain;
+        return CryptoHelper.encrypt(plain);
     }
 
     private static String reveal(String stored) {
-        return stored;
+        return CryptoHelper.decrypt(stored);
     }
 }
