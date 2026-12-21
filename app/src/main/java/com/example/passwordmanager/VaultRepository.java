@@ -98,13 +98,10 @@ public class VaultRepository {
         return (s == null) ? "" : s;
     }
 
-    // ---------- HOOKS (filled in by later commits) ----------
-
-    // COMMIT 7 fills this in (find reused and weak passwords)
     private static void checkSecurity(ArrayList<Entry> all) {
+        SecurityChecker.analyze(all);
     }
 
-    // COMMIT 8 fills these in (encrypt before upload, decrypt after download)
     private static String protect(String plain) {
         return plain;
     }

@@ -17,6 +17,12 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.gms.tasks.Task;
 
+import android.text.Editable;
+
+import android.text.TextWatcher;
+
+import androidx.core.content.ContextCompat;
+
 public class AddEditActivity extends AppCompatActivity {
 
     TextView tvCancel, tvHeading, tvSiteLabel, btnCopy;
@@ -154,7 +160,40 @@ public class AddEditActivity extends AppCompatActivity {
         Toast.makeText(this, "Password copied", Toast.LENGTH_SHORT).show();
     }
 
-    // COMMIT 7 fills this in (strength message + password generator)
     private void setupPasswordTools() {
+        TextView tvStrength = findViewById(R.id.tvStrength);
+        TextView btnGenerate = findViewById(R.id.btnGenerate);
+
+        // message under the password box, updated while typing
+        etPassword.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) { }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                String pw = s.toString();
+                if (pw.isEmpty()) {
+                    tvStrength.setText("");
+                    return;
+                }
+                String reason = SecurityChecker.weakReason(pw);
+                if (reason == null) {
+                    tvStrength.setText("Looks good");
+                    tvStrength.setTextColor(ContextCompat.getColor(AddEditActivity.this, R.color.ios_green));
+                } else {
+                    tvStrength.setText("Weak password: " + reason);
+                    tvStrength.setTextColor(ContextCompat.getColor(AddEditActivity.this, R.color.ios_red));
+                }
+            }
+        });
+
+        // "Suggest Strong Password"
+        btnGenerate.setOnClickListener(v -> {
+            etPassword.setText(SecurityChecker.generate(16));
+            cbShow.setChecked(true);   // show it so the user can see what was made
+        });
     }
 }
