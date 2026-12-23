@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/ios_bg"
@@ -14,43 +13,53 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
+        <LinearLayout
             android:id="@+id/btnBack"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="40dp"
             android:clickable="true"
             android:focusable="true"
-            android:padding="6dp"
-            android:text="‹ Back"
-            android:textColor="@color/ios_blue"
-            android:textSize="17sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingEnd="8dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chevron_back"
+                android:tint="@color/ios_blue" />
+
+            <TextView
+                style="@style/IosLinkText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="2dp"
+                android:text="Passwords" />
+        </LinearLayout>
 
         <View
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
 
-        <androidx.appcompat.widget.AppCompatButton
+        <ImageView
             android:id="@+id/btnAdd"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:minWidth="0dp"
-            android:minHeight="0dp"
-            android:stateListAnimator="@null"
-            android:text="+"
-            android:textColor="@color/ios_blue"
-            android:textSize="30sp" />
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="Add"
+            android:padding="8dp"
+            android:src="@drawable/ic_add"
+            android:tint="@color/ios_blue" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/tvTitle"
+        style="@style/IosLargeTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Passwords"
-        android:textColor="@color/ios_label"
-        android:textSize="34sp"
-        android:textStyle="bold" />
+        android:layout_marginTop="4dp"
+        android:text="Passwords" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -63,23 +72,23 @@
         android:paddingEnd="10dp">
 
         <ImageView
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:importantForAccessibility="no"
             android:src="@drawable/ic_search"
-            app:tint="@color/ios_gray" />
+            android:tint="@color/ios_gray" />
 
         <EditText
             android:id="@+id/etSearch"
+            style="@style/IosField"
             android:layout_width="0dp"
             android:layout_height="44dp"
             android:layout_weight="1"
-            android:background="@null"
             android:hint="Search"
+            android:importantForAutofill="no"
             android:inputType="text"
             android:maxLines="1"
-            android:paddingStart="8dp"
-            android:textColor="@color/ios_label"
-            android:textSize="16sp" />
+            android:paddingStart="8dp" />
     </LinearLayout>
 
     <FrameLayout
@@ -99,26 +108,14 @@
 
         <TextView
             android:id="@+id/tvEmpty"
+            style="@style/IosSecondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:gravity="center"
             android:padding="24dp"
             android:text="No Passwords"
-            android:textColor="@color/ios_gray"
             android:textSize="17sp"
             android:visibility="gone" />
     </FrameLayout>
-
-    <!-- This old button stays only until Commit 6 (then you delete it) -->
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/btnLogout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/selectableItemBackground"
-        android:stateListAnimator="@null"
-        android:text="Sign Out"
-        android:textAllCaps="false"
-        android:textColor="@color/ios_red"
-        android:textSize="17sp" />
 </LinearLayout>

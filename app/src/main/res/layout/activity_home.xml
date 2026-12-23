@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/ios_bg"
@@ -12,23 +11,21 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- top row: Lock ........ + -->
+        <!-- top row: settings ......... + -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/btnLock"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clickable="true"
-                android:focusable="true"
-                android:padding="6dp"
-                android:text="Lock"
-                android:textColor="@color/ios_blue"
-                android:textSize="17sp" />
+            <ImageView
+                android:id="@+id/btnSettings"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Settings"
+                android:padding="8dp"
+                android:src="@drawable/ic_gear"
+                android:tint="@color/ios_blue" />
 
             <View
                 android:layout_width="0dp"
@@ -39,19 +36,18 @@
                 android:id="@+id/btnPlus"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:padding="6dp"
+                android:contentDescription="Add"
+                android:padding="8dp"
                 android:src="@drawable/ic_add"
-                app:tint="@color/ios_blue" />
+                android:tint="@color/ios_blue" />
         </LinearLayout>
 
         <TextView
+            style="@style/IosLargeTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Passwords"
-            android:textColor="@color/ios_label"
-            android:textSize="34sp"
-            android:textStyle="bold" />
+            android:text="Passwords" />
 
         <!-- search bar -->
         <LinearLayout
@@ -65,27 +61,27 @@
             android:paddingEnd="10dp">
 
             <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
                 android:src="@drawable/ic_search"
-                app:tint="@color/ios_gray" />
+                android:tint="@color/ios_gray" />
 
             <EditText
                 android:id="@+id/etSearch"
+                style="@style/IosField"
                 android:layout_width="0dp"
                 android:layout_height="44dp"
                 android:layout_weight="1"
-                android:background="@null"
                 android:hint="Search"
                 android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
                 android:inputType="text"
                 android:maxLines="1"
-                android:paddingStart="8dp"
-                android:textColor="@color/ios_label"
-                android:textSize="16sp" />
+                android:paddingStart="8dp" />
         </LinearLayout>
 
-        <!-- row 1 of tiles -->
+        <!-- tiles, row 1 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -96,6 +92,7 @@
                 android:id="@+id/tileAccounts"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="0dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_card"
@@ -108,16 +105,16 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <ImageView
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
                         android:background="@drawable/bg_circle_orange"
-                        android:padding="8dp"
+                        android:importantForAccessibility="no"
+                        android:padding="6dp"
                         android:src="@drawable/ic_key"
-                        app:tint="@color/ios_white" />
+                        android:tint="@color/ios_white" />
 
                     <View
                         android:layout_width="0dp"
@@ -130,25 +127,25 @@
                         android:layout_height="wrap_content"
                         android:text="0"
                         android:textColor="@color/ios_label"
-                        android:textSize="28sp"
+                        android:textSize="30sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="@font/inter_semibold"
                     android:text="Passwords"
                     android:textColor="@color/ios_gray"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:textSize="16sp" />
             </LinearLayout>
-
             <LinearLayout
                 android:id="@+id/tileWifi"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
+                android:layout_marginEnd="0dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_card"
                 android:clickable="true"
@@ -160,16 +157,16 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <ImageView
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
                         android:background="@drawable/bg_circle_blue"
+                        android:importantForAccessibility="no"
                         android:padding="8dp"
                         android:src="@drawable/ic_wifi"
-                        app:tint="@color/ios_white" />
+                        android:tint="@color/ios_white" />
 
                     <View
                         android:layout_width="0dp"
@@ -182,22 +179,22 @@
                         android:layout_height="wrap_content"
                         android:text="0"
                         android:textColor="@color/ios_label"
-                        android:textSize="28sp"
+                        android:textSize="30sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="@font/inter_semibold"
                     android:text="Wi-Fi"
                     android:textColor="@color/ios_gray"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:textSize="16sp" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- row 2 of tiles -->
+        <!-- tiles, row 2 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -208,6 +205,7 @@
                 android:id="@+id/tileSecurity"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="0dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_card"
@@ -220,16 +218,16 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <ImageView
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
                         android:background="@drawable/bg_circle_red"
+                        android:importantForAccessibility="no"
                         android:padding="8dp"
                         android:src="@drawable/ic_shield"
-                        app:tint="@color/ios_white" />
+                        android:tint="@color/ios_white" />
 
                     <View
                         android:layout_width="0dp"
@@ -242,25 +240,25 @@
                         android:layout_height="wrap_content"
                         android:text="0"
                         android:textColor="@color/ios_label"
-                        android:textSize="28sp"
+                        android:textSize="30sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="@font/inter_semibold"
                     android:text="Security"
                     android:textColor="@color/ios_gray"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:textSize="16sp" />
             </LinearLayout>
-
             <LinearLayout
                 android:id="@+id/tileDeleted"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
+                android:layout_marginEnd="0dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_card"
                 android:clickable="true"
@@ -272,16 +270,16 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <ImageView
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
                         android:background="@drawable/bg_circle_gray"
+                        android:importantForAccessibility="no"
                         android:padding="8dp"
                         android:src="@drawable/ic_trash"
-                        app:tint="@color/ios_white" />
+                        android:tint="@color/ios_white" />
 
                     <View
                         android:layout_width="0dp"
@@ -294,32 +292,19 @@
                         android:layout_height="wrap_content"
                         android:text="0"
                         android:textColor="@color/ios_label"
-                        android:textSize="28sp"
+                        android:textSize="30sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="@font/inter_semibold"
                     android:text="Recently Deleted"
                     android:textColor="@color/ios_gray"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
+                    android:textSize="16sp" />
             </LinearLayout>
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/btnSignOut"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:padding="12dp"
-            android:text="Sign Out"
-            android:textColor="@color/ios_red"
-            android:textSize="17sp" />
     </LinearLayout>
 </ScrollView>

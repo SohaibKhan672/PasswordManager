@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ios_bg"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <ImageView
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:background="@drawable/bg_app_icon"
+            android:importantForAccessibility="no"
+            android:padding="6dp"
+            android:src="@drawable/ic_key"
+            android:tint="@color/ios_white" />
+
+        <TextView
+            style="@style/IosTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Passwords Locked" />
+
+        <TextView
+            android:id="@+id/tvAccount"
+            style="@style/IosSecondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="28dp"
+            android:text="Signed in" />
+
+        <LinearLayout
+            android:id="@+id/cardUnlock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etMaster"
+                style="@style/IosField"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:hint="Master password"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:maxLines="1" />
+
+            <ImageView
+                android:id="@+id/ivEye"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="Show or hide password"
+                android:padding="13dp"
+                android:src="@drawable/ic_eye"
+                android:tint="@color/ios_gray" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvError"
+            style="@style/IosFootnote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:visibility="gone" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnUnlock"
+            style="@style/IosButton"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="16dp"
+            android:text="Unlock" />
+
+        <TextView
+            android:id="@+id/btnForgot"
+            style="@style/IosLink"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:padding="6dp"
+            android:text="Forgot Master Password?"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/btnSignOut"
+            style="@style/IosLink"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="6dp"
+            android:text="Sign Out"
+            android:textColor="@color/ios_red"
+            android:textSize="15sp" />
+    </LinearLayout>
+</ScrollView>

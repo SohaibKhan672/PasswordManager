@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="IosLargeTitle" parent="">
+        <item name="android:textSize">34sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/ios_label</item>
+    </style>
+
+    <style name="IosTitle" parent="">
+        <item name="android:textSize">28sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/ios_label</item>
+    </style>
+
+    <style name="IosHeadline" parent="">
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textColor">@color/ios_label</item>
+    </style>
+
+    <style name="IosBody" parent="">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/ios_label</item>
+    </style>
+
+    <style name="IosSecondary" parent="">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/ios_gray</item>
+    </style>
+
+    <style name="IosFootnote" parent="">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/ios_gray</item>
+    </style>
+
+    <style name="IosLink" parent="">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/ios_blue</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="IosLinkText" parent="">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/ios_blue</item>
+    </style>
+
+    <style name="IosField" parent="Widget.AppCompat.EditText">
+        <item name="android:background">@null</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/ios_label</item>
+        <item name="android:textColorHint">@color/ios_hint</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+    </style>
+
+    <style name="IosButton" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/bg_button_blue</item>
+        <item name="android:textColor">@color/ios_white</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+    </style>
+
+    <style name="IosButtonCard" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+    </style>
+
+</resources>

@@ -5,6 +5,7 @@ import android.annotation.SuppressLint;
 import android.view.MotionEvent;
 import android.view.View;
 
+// Three small animations
 public class Anim {
 
     // Slides a view up and fades it in. "index" makes tiles appear one after another.

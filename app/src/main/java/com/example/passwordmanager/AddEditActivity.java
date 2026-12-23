@@ -1,15 +1,11 @@
 package com.example.passwordmanager;
 
-import android.content.ClipData;
-import android.content.ClipboardManager;
-import android.content.Context;
 import android.os.Bundle;
-import android.text.method.HideReturnsTransformationMethod;
-import android.text.method.PasswordTransformationMethod;
 import android.view.View;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -17,43 +13,58 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.gms.tasks.Task;
 
-import android.text.Editable;
-
-import android.text.TextWatcher;
-
-import androidx.core.content.ContextCompat;
-
+// Detail screen. Three modes:
+//   NEW  - a blank form
+//   VIEW - read-only, tap a row to copy it (like the iOS Passwords app)
+//   EDIT - change an existing item
 public class AddEditActivity extends AppCompatActivity {
 
-    TextView tvCancel, tvHeading, tvSiteLabel, btnCopy;
-    EditText etSite, etUsername, etPassword;
-    CheckBox cbShow;
-    Button btnSave, btnDelete, btnRestore;
-    View rowUsername, dividerUsername;
+    private static final int MODE_NEW = 0;
+    private static final int MODE_VIEW = 1;
+    private static final int MODE_EDIT = 2;
 
-    String entryId = null;   // null means "this is a NEW item"
-    String type;
-    boolean isDeleted;
+    LinearLayout btnLeft;
+    ImageView ivBack, ivEye;
+    TextView tvLeft, tvRight, tvHeaderLetter, tvHeaderTitle, tvSiteLabel;
+    TextView tvStrength, tvHint, tvIssue, btnGenerate;
+    EditText etSite, etUsername, etPassword;
+    View headerBox, cardTools, cardIssue, rowUsername, rowPassword, dividerUsername;
+    Button btnDelete, btnRestore;
+
+    String entryId, type, issue;
+    boolean isDeleted, isWifi;
+    String origSite = "", origUser = "", origPass = "";   // saved values (to undo an edit)
+    int mode;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_edit);
+        Session.protectScreen(this);
 
-        // binding
-        tvCancel = findViewById(R.id.tvCancel);
-        tvHeading = findViewById(R.id.tvHeading);
+        btnLeft = findViewById(R.id.btnLeft);
+        ivBack = findViewById(R.id.ivBack);
+        ivEye = findViewById(R.id.ivEye);
+        tvLeft = findViewById(R.id.tvLeft);
+        tvRight = findViewById(R.id.tvRight);
+        tvHeaderLetter = findViewById(R.id.tvHeaderLetter);
+        tvHeaderTitle = findViewById(R.id.tvHeaderTitle);
         tvSiteLabel = findViewById(R.id.tvSiteLabel);
-        btnCopy = findViewById(R.id.btnCopy);
+        tvStrength = findViewById(R.id.tvStrength);
+        tvHint = findViewById(R.id.tvHint);
+        tvIssue = findViewById(R.id.tvIssue);
+        btnGenerate = findViewById(R.id.btnGenerate);
         etSite = findViewById(R.id.etSite);
         etUsername = findViewById(R.id.etUsername);
         etPassword = findViewById(R.id.etPassword);
-        cbShow = findViewById(R.id.cbShow);
-        btnSave = findViewById(R.id.btnSave);
+        headerBox = findViewById(R.id.headerBox);
+        cardTools = findViewById(R.id.cardTools);
+        cardIssue = findViewById(R.id.cardIssue);
+        rowUsername = findViewById(R.id.rowUsername);
+        rowPassword = findViewById(R.id.rowPassword);
+        dividerUsername = findViewById(R.id.dividerUsername);
         btnDelete = findViewById(R.id.btnDelete);
         btnRestore = findViewById(R.id.btnRestore);
-        rowUsername = findViewById(R.id.rowUsername);
-        dividerUsername = findViewById(R.id.dividerUsername);
 
         // what did the previous screen send us?
         entryId = getIntent().getStringExtra("id");
@@ -61,8 +72,15 @@ public class AddEditActivity extends AppCompatActivity {
         if (type == null) {
             type = Entry.TYPE_ACCOUNT;
         }
+        isWifi = type.equals(Entry.TYPE_WIFI);
         isDeleted = getIntent().getBooleanExtra("deleted", false);
-        boolean isWifi = type.equals(Entry.TYPE_WIFI);
+        issue = getIntent().getStringExtra("issue");
+
+        if (entryId != null) {
+            origSite = nonNull(getIntent().getStringExtra("site"));
+            origUser = nonNull(getIntent().getStringExtra("username"));
+            origPass = nonNull(getIntent().getStringExtra("password"));
+        }
 
         // Wi-Fi has no username
         if (isWifi) {
@@ -72,60 +90,127 @@ public class AddEditActivity extends AppCompatActivity {
             dividerUsername.setVisibility(View.GONE);
             btnDelete.setText("Delete Network");
         }
-
-        if (entryId == null) {
-            // NEW
-            tvHeading.setText(isWifi ? "New Wi-Fi Network" : "New Password");
-            btnDelete.setVisibility(View.GONE);
-        } else {
-            // EXISTING
-            tvHeading.setText(isWifi ? "Wi-Fi Network" : "Password");
-            etSite.setText(getIntent().getStringExtra("site"));
-            etUsername.setText(getIntent().getStringExtra("username"));
-            etPassword.setText(getIntent().getStringExtra("password"));
-        }
-
-        // Items in Recently Deleted can only be recovered or deleted for good
         if (isDeleted) {
-            tvHeading.setText("Recently Deleted");
-            btnSave.setVisibility(View.GONE);
-            btnRestore.setVisibility(View.VISIBLE);
             btnDelete.setText("Delete Permanently");
-            etSite.setEnabled(false);
-            etUsername.setEnabled(false);
-            etPassword.setEnabled(false);
+        }
+        if (issue != null) {
+            tvIssue.setText(issue);
         }
 
-        // show / hide the password
-        cbShow.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isChecked) {
-                etPassword.setTransformationMethod(HideReturnsTransformationMethod.getInstance());
+        Ui.setupPasswordToggle(etPassword, ivEye);
+        Ui.attachStrength(etPassword, tvStrength);
+        fillFields();
+
+        btnLeft.setOnClickListener(v -> {
+            if (mode == MODE_EDIT) {
+                fillFields();            // undo the changes
+                applyMode(MODE_VIEW);
             } else {
-                etPassword.setTransformationMethod(PasswordTransformationMethod.getInstance());
+                finish();
             }
-            etPassword.setSelection(etPassword.getText().length());   // keep cursor at the end
         });
 
-        tvCancel.setOnClickListener(v -> finish());
-        btnSave.setOnClickListener(v -> saveEntry());
-        btnCopy.setOnClickListener(v -> copyPassword());
+        tvRight.setOnClickListener(v -> {
+            if (mode == MODE_VIEW) {
+                applyMode(MODE_EDIT);
+            } else {
+                save();
+            }
+        });
+
+        btnGenerate.setOnClickListener(v -> {
+            etPassword.setText(SecurityChecker.generate(16));
+            Ui.showPassword(etPassword, ivEye);   // show it, so the user can see what was made
+        });
 
         btnDelete.setOnClickListener(v -> {
             if (isDeleted) {
-                run(VaultRepository.deleteForever(entryId), "Deleted permanently");
+                Ui.confirm(this, "Delete Permanently?",
+                        "This item will be deleted forever and cannot be recovered.", "Delete",
+                        () -> run(VaultRepository.deleteForever(entryId), "Deleted permanently"));
             } else {
-                run(VaultRepository.moveToDeleted(entryId), "Moved to Recently Deleted");
+                Ui.confirm(this, isWifi ? "Delete Network?" : "Delete Password?",
+                        "It will be moved to Recently Deleted for 30 days.", "Delete",
+                        () -> run(VaultRepository.moveToDeleted(entryId), "Moved to Recently Deleted"));
             }
         });
 
         btnRestore.setOnClickListener(v -> run(VaultRepository.restore(entryId), "Recovered"));
 
-        setupPasswordTools();
+        applyMode(entryId == null ? MODE_NEW : MODE_VIEW);
     }
 
-    private void saveEntry() {
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!Session.isUnlocked()) {
+            Session.goToLockScreen(this);
+        }
+    }
+
+    // Put the saved values into the boxes and the header
+    private void fillFields() {
+        etSite.setText(origSite);
+        etUsername.setText(origUser);
+        etPassword.setText(origPass);
+        tvHeaderTitle.setText(origSite);
+        Ui.setAvatar(tvHeaderLetter, origSite);
+    }
+
+    // Shows or hides things depending on the mode
+    private void applyMode(int newMode) {
+        mode = newMode;
+        boolean editing = (mode != MODE_VIEW);
+        setEditable(editing);
+
+        if (mode == MODE_VIEW) {
+            ivBack.setVisibility(View.VISIBLE);
+            tvLeft.setText("Back");
+            tvRight.setText("Edit");
+            tvRight.setVisibility(isDeleted ? View.INVISIBLE : View.VISIBLE);
+        } else {
+            ivBack.setVisibility(View.GONE);
+            tvLeft.setText("Cancel");
+            tvRight.setText(mode == MODE_NEW ? "Add" : "Done");
+            tvRight.setVisibility(View.VISIBLE);
+        }
+
+        headerBox.setVisibility(mode == MODE_NEW ? View.GONE : View.VISIBLE);
+        cardTools.setVisibility(editing ? View.VISIBLE : View.GONE);
+        tvStrength.setVisibility(editing ? View.VISIBLE : View.GONE);
+        tvHint.setVisibility(mode == MODE_VIEW && !isDeleted ? View.VISIBLE : View.GONE);
+        cardIssue.setVisibility(mode == MODE_VIEW && !isDeleted && issue != null ? View.VISIBLE : View.GONE);
+        btnDelete.setVisibility(mode == MODE_NEW ? View.GONE : View.VISIBLE);
+        btnRestore.setVisibility(isDeleted ? View.VISIBLE : View.GONE);
+    }
+
+    // In VIEW mode the boxes are read-only and tapping a row copies it
+    private void setEditable(boolean editable) {
+        EditText[] fields = {etSite, etUsername, etPassword};
+        for (EditText field : fields) {
+            field.setFocusable(editable);
+            field.setFocusableInTouchMode(editable);
+            field.setCursorVisible(editable);
+            if (!editable) {
+                field.clearFocus();
+            }
+        }
+
+        View.OnClickListener copyUsername = null;
+        View.OnClickListener copyPassword = null;
+        if (!editable) {
+            copyUsername = v -> Ui.copy(this, "Username", etUsername.getText().toString());
+            copyPassword = v -> Ui.copy(this, "Password", etPassword.getText().toString());
+        }
+        rowUsername.setOnClickListener(copyUsername);
+        etUsername.setOnClickListener(copyUsername);
+        rowPassword.setOnClickListener(copyPassword);
+        etPassword.setOnClickListener(copyPassword);
+    }
+
+    private void save() {
         String site = etSite.getText().toString().trim();
-        String username = type.equals(Entry.TYPE_WIFI) ? "" : etUsername.getText().toString().trim();
+        String username = isWifi ? "" : etUsername.getText().toString().trim();
         String password = etPassword.getText().toString();
 
         if (site.isEmpty()) {
@@ -138,62 +223,41 @@ public class AddEditActivity extends AppCompatActivity {
         }
 
         Entry entry = new Entry(entryId, type, site, username, password, false, 0);
-        run(VaultRepository.save(entry), "Saved");
-    }
+        tvRight.setEnabled(false);   // stop double taps
 
-    // Runs a cloud action, shows a message, then closes this screen
-    private void run(Task<Void> task, String doneMessage) {
-        btnSave.setEnabled(false);   // stop double taps
-        task.addOnSuccessListener(unused -> {
-                    Toast.makeText(this, doneMessage, Toast.LENGTH_SHORT).show();
-                    finish();
+        VaultRepository.save(entry)
+                .addOnSuccessListener(unused -> {
+                    Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
+                    if (entryId == null) {
+                        finish();
+                    } else {
+                        // stay on the screen, now showing the new values
+                        origSite = site;
+                        origUser = username;
+                        origPass = password;
+                        issue = null;   // will be checked again when the list reloads
+                        fillFields();
+                        tvRight.setEnabled(true);
+                        applyMode(MODE_VIEW);
+                    }
                 })
                 .addOnFailureListener(e -> {
-                    btnSave.setEnabled(true);
+                    tvRight.setEnabled(true);
                     Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
     }
 
-    private void copyPassword() {
-        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-        clipboard.setPrimaryClip(ClipData.newPlainText("password", etPassword.getText().toString()));
-        Toast.makeText(this, "Password copied", Toast.LENGTH_SHORT).show();
+    // Runs a cloud action, shows a message, then closes this screen
+    private void run(Task<Void> task, String doneMessage) {
+        task.addOnSuccessListener(unused -> {
+                    Toast.makeText(this, doneMessage, Toast.LENGTH_SHORT).show();
+                    finish();
+                })
+                .addOnFailureListener(e ->
+                        Toast.makeText(this, "Failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
 
-    private void setupPasswordTools() {
-        TextView tvStrength = findViewById(R.id.tvStrength);
-        TextView btnGenerate = findViewById(R.id.btnGenerate);
-
-        // message under the password box, updated while typing
-        etPassword.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) { }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                String pw = s.toString();
-                if (pw.isEmpty()) {
-                    tvStrength.setText("");
-                    return;
-                }
-                String reason = SecurityChecker.weakReason(pw);
-                if (reason == null) {
-                    tvStrength.setText("Looks good");
-                    tvStrength.setTextColor(ContextCompat.getColor(AddEditActivity.this, R.color.ios_green));
-                } else {
-                    tvStrength.setText("Weak password: " + reason);
-                    tvStrength.setTextColor(ContextCompat.getColor(AddEditActivity.this, R.color.ios_red));
-                }
-            }
-        });
-
-        // "Suggest Strong Password"
-        btnGenerate.setOnClickListener(v -> {
-            etPassword.setText(SecurityChecker.generate(16));
-            cbShow.setChecked(true);   // show it so the user can see what was made
-        });
+    private String nonNull(String s) {
+        return (s == null) ? "" : s;
     }
 }

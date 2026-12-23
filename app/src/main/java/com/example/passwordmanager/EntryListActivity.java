@@ -5,8 +5,9 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
-import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -15,10 +16,12 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayList;
 
-public class MainActivity extends AppCompatActivity {
+// One list screen used for five modes: accounts, wifi, security, deleted, search
+public class EntryListActivity extends AppCompatActivity {
 
-    TextView btnBack, tvTitle, tvEmpty;
-    Button btnAdd;
+    LinearLayout btnBack;
+    ImageView btnAdd;
+    TextView tvTitle, tvEmpty;
     EditText etSearch;
     ListView listView;
 
@@ -30,12 +33,13 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        setContentView(R.layout.activity_entry_list);
+        Session.protectScreen(this);
 
         btnBack = findViewById(R.id.btnBack);
+        btnAdd = findViewById(R.id.btnAdd);
         tvTitle = findViewById(R.id.tvTitle);
         tvEmpty = findViewById(R.id.tvEmpty);
-        btnAdd = findViewById(R.id.btnAdd);
         etSearch = findViewById(R.id.etSearch);
         listView = findViewById(R.id.listView);
 
@@ -84,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
 
         if (!Session.isUnlocked()) {
-            Session.goToLogin(this);
+            Session.goToLockScreen(this);
             return;
         }
 
@@ -98,7 +102,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onError(String message) {
-                Toast.makeText(MainActivity.this, "Could not load: " + message, Toast.LENGTH_LONG).show();
+                Toast.makeText(EntryListActivity.this, "Could not load: " + message, Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -145,7 +149,7 @@ public class MainActivity extends AppCompatActivity {
     private void openEditor(Entry e) {
         Intent intent = new Intent(this, AddEditActivity.class);
         if (e == null) {
-            // new item: type depends on which list we are on
+            // new item: the type depends on which list we are on
             intent.putExtra("type", mode.equals("wifi") ? Entry.TYPE_WIFI : Entry.TYPE_ACCOUNT);
         } else {
             intent.putExtra("id", e.getId());
@@ -154,6 +158,7 @@ public class MainActivity extends AppCompatActivity {
             intent.putExtra("username", e.getUsername());
             intent.putExtra("password", e.getPassword());
             intent.putExtra("deleted", e.isDeleted());
+            intent.putExtra("issue", e.getIssue());
         }
         startActivity(intent);
     }

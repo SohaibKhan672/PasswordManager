@@ -6,8 +6,23 @@
     </style>
 
     <style name="Theme.PasswordManager" parent="Base.Theme.PasswordManager" >
-    <item name="android:windowBackground">@color/ios_bg</item>
-    <item name="android:statusBarColor">@color/ios_bg</item>
-    <item name="android:windowLightStatusBar">true</item>
+        <!-- ============================================================
+     HOW TO USE: open app/src/main/res/values/themes.xml
+     Inside your app theme (the <style> whose name starts with "Theme."),
+     add these lines just before the closing </style>:
+     ============================================================ -->
+
+        <!-- iOS background, status bar, font and accent color -->
+        <item name="android:windowBackground">@color/ios_bg</item>
+        <item name="android:statusBarColor">@color/ios_bg</item>
+        <item name="android:windowLightStatusBar">@bool/ios_light_bars</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
+        <item name="colorAccent">@color/ios_blue</item>
+        <item name="colorControlActivated">@color/ios_blue</item>
+
+        <!-- Then DELETE the file  res/values-night/themes.xml  if it exists.
+             (Our colors already switch to dark mode by themselves.) -->
+
     </style>
 </resources>

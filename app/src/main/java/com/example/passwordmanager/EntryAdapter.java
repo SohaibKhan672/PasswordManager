@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat;
 
 import java.util.ArrayList;
 
+// Draws one row of the list: colored letter icon, name, username, warning, chevron
 public class EntryAdapter extends ArrayAdapter<Entry> {
 
     private final boolean showIssueText;   // true on the Security screen
@@ -36,9 +37,8 @@ public class EntryAdapter extends ArrayAdapter<Entry> {
         TextView tvSubtitle = convertView.findViewById(R.id.tvSubtitle);
         ImageView ivWarning = convertView.findViewById(R.id.ivWarning);
 
-        String site = e.getSite();
-        tvLetter.setText(site.isEmpty() ? "?" : site.substring(0, 1).toUpperCase());
-        tvTitle.setText(site);
+        Ui.setAvatar(tvLetter, e.getSite());
+        tvTitle.setText(e.getSite());
 
         boolean hasIssue = e.getIssue() != null;
         ivWarning.setVisibility(hasIssue ? View.VISIBLE : View.GONE);

@@ -1,18 +1,19 @@
 package com.example.passwordmanager;
 
+// One saved item: a website password or a Wi-Fi network.
 public class Entry {
 
     public static final String TYPE_ACCOUNT = "account";
     public static final String TYPE_WIFI = "wifi";
 
-    private String id;
-    private String type;
-    private String site;        // website name, or Wi-Fi network name
-    private String username;
-    private String password;
-    private boolean deleted;
-    private long deletedAt;     // time of deletion in milliseconds
-    private String issue;       // security problem text, null = no problem
+    private final String id;
+    private final String type;
+    private final String site;        // website name, or Wi-Fi network name
+    private final String username;
+    private final String password;
+    private final boolean deleted;
+    private final long deletedAt;     // time of deletion in milliseconds
+    private String issue;             // security problem text, null = no problem
 
     public Entry(String id, String type, String site, String username,
                  String password, boolean deleted, long deletedAt) {

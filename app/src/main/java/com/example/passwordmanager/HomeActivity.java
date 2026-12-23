@@ -15,22 +15,21 @@ import androidx.core.content.ContextCompat;
 
 import java.util.ArrayList;
 
+// The main screen: search bar and four tiles (like the iOS Passwords app)
 public class HomeActivity extends AppCompatActivity {
 
-    TextView btnLock, btnSignOut;
-    TextView tvCountAccounts, tvCountWifi, tvCountSecurity, tvCountDeleted;
-    ImageView btnPlus;
+    ImageView btnSettings, btnPlus;
     EditText etSearch;
     LinearLayout tileAccounts, tileWifi, tileSecurity, tileDeleted;
+    TextView tvCountAccounts, tvCountWifi, tvCountSecurity, tvCountDeleted;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
+        Session.protectScreen(this);
 
-        // binding
-        btnLock = findViewById(R.id.btnLock);
-        btnSignOut = findViewById(R.id.btnSignOut);
+        btnSettings = findViewById(R.id.btnSettings);
         btnPlus = findViewById(R.id.btnPlus);
         etSearch = findViewById(R.id.etSearch);
         tileAccounts = findViewById(R.id.tileAccounts);
@@ -42,11 +41,13 @@ public class HomeActivity extends AppCompatActivity {
         tvCountSecurity = findViewById(R.id.tvCountSecurity);
         tvCountDeleted = findViewById(R.id.tvCountDeleted);
 
-        // tiles open the list screen in different "modes"
+        // each tile opens the list screen in a different "mode"
         tileAccounts.setOnClickListener(v -> openList("accounts", null));
         tileWifi.setOnClickListener(v -> openList("wifi", null));
         tileSecurity.setOnClickListener(v -> openList("security", null));
         tileDeleted.setOnClickListener(v -> openList("deleted", null));
+
+        btnSettings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
 
         // search: when the user presses the search key on the keyboard
         etSearch.setOnEditorActionListener((v, actionId, event) -> {
@@ -57,7 +58,7 @@ public class HomeActivity extends AppCompatActivity {
             return false;
         });
 
-        // + button: small menu
+        // + button: a small menu
         btnPlus.setOnClickListener(v -> {
             PopupMenu menu = new PopupMenu(this, btnPlus);
             menu.getMenu().add(0, 1, 0, "New Password");
@@ -69,16 +70,6 @@ public class HomeActivity extends AppCompatActivity {
                 return true;
             });
             menu.show();
-        });
-
-        btnLock.setOnClickListener(v -> {
-            Session.lock();
-            Session.goToLogin(this);
-        });
-
-        btnSignOut.setOnClickListener(v -> {
-            Session.signOut();
-            Session.goToLogin(this);
         });
 
         // animations
@@ -95,7 +86,7 @@ public class HomeActivity extends AppCompatActivity {
         super.onResume();
 
         if (!Session.isUnlocked()) {
-            Session.goToLogin(this);
+            Session.goToLockScreen(this);
             return;
         }
         etSearch.setText("");
@@ -141,7 +132,7 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void openList(String mode, String query) {
-        Intent intent = new Intent(this, MainActivity.class);
+        Intent intent = new Intent(this, EntryListActivity.class);
         intent.putExtra("mode", mode);
         intent.putExtra("query", query);
         startActivity(intent);
